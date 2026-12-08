@@ -1,0 +1,96 @@
+
+@media (max-width: 768px) {
+
+    .login-container {
+        grid-template-columns: 1fr;
+        max-width: 480px;
+        min-height: auto;
+    }
+
+    .login-brand {
+        display: none;
+    }
+
+    .login-content {
+        padding: 35px;
+    }
+
+}
+
+@media (max-width: 480px) {
+
+    #login-view {
+        padding: 15px;
+    }
+
+    .login-content {
+        padding: 25px;
+    }
+
+    .login-content h2 {
+        font-size: 26px;
+    }
+
+}
+
+
+
+
+
+
+@media (max-width: 1024px) {
+
+    .stats-grid {
+        gap: 12px;
+    }
+
+    #main-content {
+        padding: 20px;
+    }
+
+}
+
+@media (max-width: 768px) {
+
+    #sidebar-container {
+        width: 0;
+    }
+
+    .sidebar {
+        z-index: 1000;
+        box-shadow: 5px 0 20px rgba(0, 0, 0, 0.15);
+    }
+
+    #dashboard-view:not(.sidebar-collapsed) #sidebar-container {
+        display: none;
+    }
+
+    #dashboard-view.sidebar-collapsed #sidebar-container {
+        display: block;
+    }
+
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .quick-actions {
+        grid-template-columns: 1fr;
+    }
+
+    .navbar {
+        padding: 15px;
+    }
+
+    .user-info {
+        display: none;
+    }
+
+    #main-content {
+        padding: 15px;
+    }
+
+    .page-heading h1 {
+        font-size: 25px;
+    }
+
+}

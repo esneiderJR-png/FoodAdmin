@@ -6,53 +6,89 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>FoodAdmin</title>
 
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+
     <link rel="stylesheet" href="assets/css/styles.css">
     <link rel="stylesheet" href="assets/css/responsive.css">
 </head>
 <body>
 
     <section id="login-view">
+
         <div class="login-container">
 
-            <h1>FoodAdmin</h1>
-            <p>Panel de administración</p>
+            <div class="login-brand">
+                <h2>FoodAdmin</h2>
 
-            <form id="login-form">
+                <div class="brand-content">
+                    <h1>Gestiona.<br>Organiza.<br>Simplifica.</h1>
+                    <p>Tu plataforma de administración de productos y servicios.</p>
+                </div>
 
-                <label for="email">Correo electrónico</label>
-                <input type="email" id="email" required>
+                <span>FoodAdmin © 2026</span>
+            </div>
 
-                <label for="password">Contraseña</label>
-                <input type="password" id="password" required>
+            <div class="login-content">
 
-                <button type="submit" id="login-button">
-                    Iniciar sesión
-                </button>
+                <h2>Bienvenido</h2>
+                <p>Ingresa a tu panel administrativo.</p>
 
-                <p id="login-message" role="status"></p>
+                <form id="login-form">
 
-            </form>
+                    <label for="email">Correo electrónico</label>
+                    <input type="email" id="email"
+                        placeholder="correo@ejemplo.com"
+                        autocomplete="username" required>
+
+                    <label for="password">Contraseña</label>
+                    <input type="password" id="password"
+                        placeholder="Ingresa tu contraseña"
+                        autocomplete="current-password" required>
+
+                    <button type="submit" id="login-button">
+                        Iniciar sesión
+                    </button>
+
+                    <p id="login-message" role="status"></p>
+
+                </form>
+
+                <footer>FoodAdmin · Panel administrativo</footer>
+
+            </div>
 
         </div>
+
     </section>
 
     <section id="dashboard-view" hidden>
 
-        <h1>FoodAdmin</h1>
+        <div id="sidebar-container"></div>
 
-        <p id="user-name"></p>
+        <div class="dashboard-main">
 
-        <button id="logout-button">
-            Cerrar sesión
-        </button>
+            <div id="navbar-container"></div>
+
+            <main id="main-content"></main>
+
+        </div>
 
     </section>
 
+    <div id="notifications" aria-live="polite"></div>
+
     <script src="https://cdn.jsdelivr.net/npm/axios@1/dist/axios.min.js"></script>
+
     <script src="assets/js/config/api.js"></script>
     <script src="assets/js/services/authService.js"></script>
+
+    <script src="assets/js/components/sidebar.js"></script>
+    <script src="assets/js/components/navbar.js"></script>
+    <script src="assets/js/components/notifications.js"></script>
+
     <script src="assets/js/modules/auth.js"></script>
     <script src="assets/js/app.js"></script>
 
 </body>
 </html>
+
