@@ -180,3 +180,82 @@ Servicio Nacional de Aprendizaje - SENA
 Análisis y Desarrollo de Software (ADSO)
 
 2026
+
+## Distribución de Fetch API y Axios
+
+La aplicación implementa ambos mecanismos para consumir los servicios REST.
+
+| Archivo | Tecnología | Métodos HTTP |
+|---|---|---|
+| authService.js | Fetch API | POST, GET |
+| productService.js | Fetch API | GET, POST, PUT, DELETE |
+| userService.js | Fetch API | GET, POST, PUT, DELETE |
+| categoryService.js | Axios | GET, POST, PUT, DELETE |
+| countryService.js | Axios | GET, POST, PUT, DELETE |
+| roleService.js | Axios | GET |
+
+Los servicios se encuentran en assets/js/services/.
+
+## Programación asíncrona
+
+La aplicación utiliza los siguientes mecanismos:
+
+- async y await: ejecución y espera de peticiones HTTP.
+- then, catch y finally: gestión de promesas en el módulo de categorías.
+- try, catch y finally: manejo de resultados, errores y finalización de operaciones.
+- Promise.all(): ejecución concurrente de peticiones en el dashboard, formularios y consultas relacionadas.
+- Actualización dinámica del DOM sin recargar completamente la página.
+
+## Manejo del token JWT
+
+La configuración HTTP se encuentra en assets/js/config/api.js.
+
+- El token se recibe al iniciar sesión.
+- Se almacena en localStorage.
+- Se adjunta mediante el encabezado Authorization con el esquema Bearer.
+- Se utiliza un interceptor para las peticiones realizadas mediante la instancia personalizada de Axios.
+- Se consulta el perfil para comprobar la sesión.
+- El token se elimina al cerrar sesión.
+- Las contraseñas no se almacenan en localStorage.
+
+La validación efectiva de tokens y permisos depende del backend.
+
+## Flujo de trabajo Git
+
+El proyecto se desarrolló mediante las siguientes ramas:
+
+- main
+- develop
+- feature/auth
+- feature/products
+- feature/categories
+- feature/countries
+- feature/users-roles
+- feature/integration
+- release/1.0.0
+- feature/documentation
+
+Las ramas de funcionalidades se combinaron inicialmente en una rama de integración conjunta, conservando los commits individuales de los integrantes.
+
+Posteriormente se realizaron los siguientes Pull Requests:
+
+- Pull Request #1: feature/integration hacia develop.
+- Pull Request #2: develop hacia release/1.0.0.
+- Pull Request #3: release/1.0.0 hacia main.
+
+Este procedimiento difiere del flujo solicitado de crear un Pull Request independiente por cada feature hacia develop.
+
+## Pruebas funcionales
+
+Durante el desarrollo se realizaron pruebas manuales de:
+
+- Inicio y cierre de sesión.
+- Consulta, creación, edición y eliminación de registros.
+- Búsquedas y filtros de productos.
+- Validación de formularios.
+- Restricciones de eliminación de categorías.
+- Visualización de imágenes.
+- Navegación entre módulos.
+- Adaptación básica a dispositivos móviles.
+
+El proyecto corresponde a un entorno académico de desarrollo y no se presenta como una aplicación lista para producción.
