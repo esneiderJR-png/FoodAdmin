@@ -14,7 +14,7 @@ const countries = {
 
                 <div class="page-heading">
                     <h1>Gestión de países</h1>
-                    <p>Administra los países disponibles en FoodAdmin.</p>
+                    <p>Administra los países disponibles en APEX.</p>
                 </div>
 
                 <button class="btn-primary" id="new-country">

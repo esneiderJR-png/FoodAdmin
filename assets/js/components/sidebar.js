@@ -6,7 +6,7 @@ const sidebar = {
             <aside class="sidebar">
 
                 <div class="sidebar-brand">
-                    <h2>FoodAdmin</h2>
+                    <h2>APEX</h2>
                     <span>Panel administrativo</span>
                 </div>
 

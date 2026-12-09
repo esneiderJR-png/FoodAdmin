@@ -2,24 +2,32 @@
     obtenerProductos,
     obtenerProductoPorId,
     obtenerPaisesProductos,
-    obtenerCategoriasProductos
+    obtenerCategoriasProductos,
+    crearProducto,
+    actualizarProducto,
+    eliminarProducto
 } from "../services/productService.js";
+
+import { getToken } from "../config/apiModule.js";
 
 export async function cargarProductos() {
 
     const mainContent = document.getElementById("main-content");
 
     mainContent.innerHTML = `
+
         <div class="page-header">
+
             <div>
                 <h2>Productos</h2>
                 <p>Administra los productos disponibles en APEX.</p>
             </div>
 
             <button class="btn-apex" id="nuevoProducto">
-               <i class="bi bi-plus-lg"></i>
-               Nuevo producto
+                <i class="bi bi-plus-lg"></i>
+                Nuevo producto
             </button>
+
         </div>
 
         <section class="content-card">
@@ -92,6 +100,7 @@ export async function cargarProductos() {
                 <table class="table table-hover align-middle">
 
                     <thead class="table-light">
+
                         <tr>
                             <th>Imagen</th>
                             <th>Producto</th>
@@ -101,6 +110,7 @@ export async function cargarProductos() {
                             <th>Disponibilidad</th>
                             <th>Acciones</th>
                         </tr>
+
                     </thead>
 
                     <tbody id="tablaProductos"></tbody>
@@ -110,6 +120,7 @@ export async function cargarProductos() {
             </div>
 
         </section>
+
     `;
 
     const formulario = document.getElementById("formularioFiltros");
@@ -123,14 +134,18 @@ export async function cargarProductos() {
 
     let ultimaConsulta = 0;
 
-document.getElementById("nuevoProducto")
-    .addEventListener("click", () => {
-        abrirFormularioProducto();
-    });
+    document.getElementById("nuevoProducto")
+        .addEventListener("click", () => {
 
-    // Actualizar la tabla con los filtros seleccionados
+            abrirFormularioProducto(null, actualizarTabla);
+
+        });
+
+    // Actualizar la tabla de productos
 
     async function actualizarTabla() {
+
+        if (!tabla.isConnected) return;
 
         const consultaActual = ++ultimaConsulta;
 
@@ -149,7 +164,8 @@ document.getElementById("nuevoProducto")
 
             const productos = await obtenerProductos(filtros);
 
-            if (consultaActual !== ultimaConsulta) {
+            if (consultaActual !== ultimaConsulta ||
+                !tabla.isConnected) {
                 return;
             }
 
@@ -164,7 +180,9 @@ document.getElementById("nuevoProducto")
 
             productos.forEach(producto => {
 
-                tabla.appendChild(crearFilaProducto(producto));
+                tabla.appendChild(
+                    crearFilaProducto(producto, actualizarTabla)
+                );
 
             });
 
@@ -173,7 +191,8 @@ document.getElementById("nuevoProducto")
 
         } catch (error) {
 
-            if (consultaActual !== ultimaConsulta) {
+            if (consultaActual !== ultimaConsulta ||
+                !tabla.isConnected) {
                 return;
             }
 
@@ -198,15 +217,15 @@ document.getElementById("nuevoProducto")
 
     });
 
-    // Filtrar automáticamente al seleccionar un país
+    // Filtrar por país
 
     filtroPais.addEventListener("change", actualizarTabla);
 
-    // Filtrar automáticamente al seleccionar una categoría
+    // Filtrar por categoría
 
     filtroCategoria.addEventListener("change", actualizarTabla);
 
-    // Limpiar todos los filtros
+    // Limpiar filtros
 
     limpiar.addEventListener("click", () => {
 
@@ -216,7 +235,7 @@ document.getElementById("nuevoProducto")
 
     });
 
-    // Cargar opciones de países y categorías
+    // Cargar países y categorías
 
     try {
 
@@ -225,9 +244,12 @@ document.getElementById("nuevoProducto")
         const [paises, categorias] = await Promise.all([
 
             obtenerPaisesProductos(),
+
             obtenerCategoriasProductos()
 
         ]);
+
+        if (!tabla.isConnected) return;
 
         paises.forEach(pais => {
 
@@ -256,7 +278,9 @@ document.getElementById("nuevoProducto")
     } catch (error) {
 
         mensajeFiltros.className = "mb-3 text-danger";
-        mensajeFiltros.textContent = "Error al cargar los filtros.";
+
+        mensajeFiltros.textContent =
+            "Error al cargar los filtros.";
 
         console.error(error);
 
@@ -266,13 +290,15 @@ document.getElementById("nuevoProducto")
 
 }
 
+
 // Crear una fila de la tabla
 
-function crearFilaProducto(producto) {
+function crearFilaProducto(producto, actualizarTabla) {
 
     const fila = document.createElement("tr");
 
     fila.innerHTML = `
+
         <td class="imagen-producto"></td>
         <td class="nombre-producto"></td>
         <td class="precio-producto"></td>
@@ -284,25 +310,34 @@ function crearFilaProducto(producto) {
         </td>
 
         <td>
+
             <div class="d-flex gap-1">
 
                 <button class="btn btn-sm btn-outline-primary ver-producto"
-                   title="Consultar">
-                   <i class="bi bi-eye"></i>
+                    title="Consultar">
+
+                    <i class="bi bi-eye"></i>
+
                 </button>
 
                 <button class="btn btn-sm btn-outline-warning editar-producto"
-                   title="Editar">
-                   <i class="bi bi-pencil"></i>
+                    title="Editar">
+
+                    <i class="bi bi-pencil"></i>
+
                 </button>
 
-                <button class="btn btn-sm btn-outline-danger"
-                    title="Eliminar" disabled>
+                <button class="btn btn-sm btn-outline-danger eliminar-producto"
+                    title="Eliminar">
+
                     <i class="bi bi-trash"></i>
+
                 </button>
 
             </div>
+
         </td>
+
     `;
 
     const imagen = document.createElement("img");
@@ -358,19 +393,38 @@ function crearFilaProducto(producto) {
     }
 
     fila.querySelector(".ver-producto")
-    .addEventListener("click", () => {
-        verProducto(producto._id);
-    });
+        .addEventListener("click", () => {
+
+            verProducto(producto._id);
+
+        });
 
     fila.querySelector(".editar-producto")
-    .addEventListener("click", () => {
-        abrirFormularioProducto(producto._id);
-    });
+        .addEventListener("click", () => {
+
+            abrirFormularioProducto(
+                producto._id,
+                actualizarTabla
+            );
+
+        });
+
+    fila.querySelector(".eliminar-producto")
+        .addEventListener("click", () => {
+
+            confirmarEliminarProducto(
+                producto,
+                actualizarTabla
+            );
+
+        });
 
     return fila;
 
 }
 
+
+// Consultar detalle del producto
 
 async function verProducto(id) {
 
@@ -380,10 +434,13 @@ async function verProducto(id) {
     ventana.tabIndex = -1;
 
     ventana.innerHTML = `
+
         <div class="modal-dialog modal-dialog-centered">
+
             <div class="modal-content">
 
                 <div class="modal-header">
+
                     <h5 class="modal-title">
                         Detalle del producto
                     </h5>
@@ -393,6 +450,7 @@ async function verProducto(id) {
                         data-bs-dismiss="modal"
                         aria-label="Cerrar">
                     </button>
+
                 </div>
 
                 <div class="modal-body">
@@ -405,15 +463,20 @@ async function verProducto(id) {
 
                 <div class="modal-footer">
 
-                    <button class="btn btn-secondary"
+                    <button type="button"
+                        class="btn btn-secondary"
                         data-bs-dismiss="modal">
+
                         Cerrar
+
                     </button>
 
                 </div>
 
             </div>
+
         </div>
+
     `;
 
     document.body.appendChild(ventana);
@@ -421,8 +484,10 @@ async function verProducto(id) {
     const modal = new bootstrap.Modal(ventana);
 
     ventana.addEventListener("hidden.bs.modal", () => {
+
         modal.dispose();
         ventana.remove();
+
     }, { once: true });
 
     modal.show();
@@ -433,7 +498,10 @@ async function verProducto(id) {
 
         const producto = await obtenerProductoPorId(id);
 
+        if (!ventana.isConnected) return;
+
         detalle.innerHTML = `
+
             <div class="mb-3 imagen-detalle"></div>
 
             <h4 class="detalle-nombre"></h4>
@@ -465,6 +533,7 @@ async function verProducto(id) {
                 <strong>ID:</strong>
                 <span class="detalle-id"></span>
             </p>
+
         `;
 
         if (producto.image &&
@@ -478,7 +547,9 @@ async function verProducto(id) {
             imagen.alt = producto.name;
 
             imagen.addEventListener("error", () => {
+
                 imagen.replaceWith("Sin imagen");
+
             });
 
             imagen.src = producto.image;
@@ -532,7 +603,9 @@ async function verProducto(id) {
 }
 
 
-async function abrirFormularioProducto(id = null) {
+// Formulario de creación y edición
+
+async function abrirFormularioProducto(id = null, actualizarTabla) {
 
     const ventana = document.createElement("div");
 
@@ -540,42 +613,56 @@ async function abrirFormularioProducto(id = null) {
     ventana.tabIndex = -1;
 
     ventana.innerHTML = `
+
         <div class="modal-dialog modal-lg modal-dialog-centered">
+
             <div class="modal-content">
 
                 <div class="modal-header">
 
                     <h5 class="modal-title">
+
                         ${id ? "Editar producto" : "Nuevo producto"}
+
                     </h5>
 
                     <button type="button"
                         class="btn-close"
-                        data-bs-dismiss="modal">
+                        data-bs-dismiss="modal"
+                        aria-label="Cerrar">
                     </button>
 
                 </div>
 
-                <form id="formularioProducto">
+                <form id="formularioProducto" novalidate>
 
                     <div class="modal-body">
 
                         <div class="row g-3">
 
                             <div class="col-md-8">
-                                <label class="form-label">
+
+                                <label class="form-label"
+                                    for="productoNombre">
+
                                     Nombre *
+
                                 </label>
 
                                 <input type="text"
                                     class="form-control"
                                     id="productoNombre"
                                     required>
+
                             </div>
 
                             <div class="col-md-4">
-                                <label class="form-label">
+
+                                <label class="form-label"
+                                    for="productoPrecio">
+
                                     Precio *
+
                                 </label>
 
                                 <input type="number"
@@ -584,11 +671,16 @@ async function abrirFormularioProducto(id = null) {
                                     min="0"
                                     step="0.01"
                                     required>
+
                             </div>
 
                             <div class="col-md-6">
-                                <label class="form-label">
+
+                                <label class="form-label"
+                                    for="productoPais">
+
                                     País *
+
                                 </label>
 
                                 <select class="form-select"
@@ -599,11 +691,16 @@ async function abrirFormularioProducto(id = null) {
                                     </option>
 
                                 </select>
+
                             </div>
 
                             <div class="col-md-6">
-                                <label class="form-label">
+
+                                <label class="form-label"
+                                    for="productoCategoria">
+
                                     Categoría *
+
                                 </label>
 
                                 <select class="form-select"
@@ -614,27 +711,38 @@ async function abrirFormularioProducto(id = null) {
                                     </option>
 
                                 </select>
+
                             </div>
 
                             <div class="col-12">
-                                <label class="form-label">
+
+                                <label class="form-label"
+                                    for="productoDescripcion">
+
                                     Descripción
+
                                 </label>
 
                                 <textarea class="form-control"
                                     id="productoDescripcion"
                                     rows="3"></textarea>
+
                             </div>
 
                             <div class="col-12">
-                                <label class="form-label">
+
+                                <label class="form-label"
+                                    for="productoImagen">
+
                                     URL de imagen
+
                                 </label>
 
                                 <input type="url"
                                     class="form-control"
                                     id="productoImagen"
                                     placeholder="https://...">
+
                             </div>
 
                             <div class="col-12">
@@ -681,7 +789,7 @@ async function abrirFormularioProducto(id = null) {
                         <button type="submit"
                             class="btn-apex" disabled>
 
-                            Guardar producto
+                            ${id ? "Actualizar producto" : "Guardar producto"}
 
                         </button>
 
@@ -690,7 +798,9 @@ async function abrirFormularioProducto(id = null) {
                 </form>
 
             </div>
+
         </div>
+
     `;
 
     document.body.appendChild(ventana);
@@ -698,8 +808,10 @@ async function abrirFormularioProducto(id = null) {
     const modal = new bootstrap.Modal(ventana);
 
     ventana.addEventListener("hidden.bs.modal", () => {
+
         modal.dispose();
         ventana.remove();
+
     }, { once: true });
 
     const formulario = ventana.querySelector("#formularioProducto");
@@ -710,8 +822,109 @@ async function abrirFormularioProducto(id = null) {
 
     const selectorCategoria = ventana.querySelector("#productoCategoria");
 
-    formulario.addEventListener("submit", event => {
+    const botonGuardar = formulario.querySelector(
+        'button[type="submit"]'
+    );
+
+    // Guardar o actualizar producto
+
+    formulario.addEventListener("submit", async event => {
+
         event.preventDefault();
+
+        if (botonGuardar.disabled) return;
+
+        const token = getToken();
+
+        if (!token) {
+
+            mensaje.className =
+                "alert alert-danger mt-3 mb-0";
+
+            mensaje.textContent =
+                "Debes iniciar sesión nuevamente.";
+
+            return;
+
+        }
+
+        try {
+
+            const datos = {
+
+                name: ventana.querySelector("#productoNombre")
+                    .value.trim(),
+
+                price: ventana.querySelector("#productoPrecio")
+                    .valueAsNumber,
+
+                country: selectorPais.value,
+
+                category: selectorCategoria.value,
+
+                description: ventana.querySelector("#productoDescripcion")
+                    .value.trim(),
+
+                image: ventana.querySelector("#productoImagen")
+                    .value.trim(),
+
+                available: ventana.querySelector("#productoDisponible")
+                    .checked
+
+            };
+
+            validarProducto(datos);
+
+            botonGuardar.disabled = true;
+
+            mensaje.className =
+                "alert alert-info mt-3 mb-0";
+
+            mensaje.textContent =
+                id ? "Actualizando producto..." : "Guardando producto...";
+
+            if (id) {
+
+                await actualizarProducto(id, datos, token);
+
+                notifications.success(
+                    "Producto actualizado correctamente."
+                );
+
+            } else {
+
+                await crearProducto(datos, token);
+
+                notifications.success(
+                    "Producto creado correctamente."
+                );
+
+            }
+
+            if (ventana.isConnected) {
+
+                modal.hide();
+
+            }
+
+            await actualizarTabla();
+
+        } catch (error) {
+
+            mensaje.className =
+                "alert alert-danger mt-3 mb-0";
+
+            mensaje.textContent =
+                error.message || "Error al guardar el producto.";
+
+            console.error(error);
+
+        } finally {
+
+            botonGuardar.disabled = false;
+
+        }
+
     });
 
     modal.show();
@@ -721,7 +934,9 @@ async function abrirFormularioProducto(id = null) {
     );
 
     campos.forEach(campo => {
+
         campo.disabled = true;
+
     });
 
     try {
@@ -735,6 +950,8 @@ async function abrirFormularioProducto(id = null) {
             id ? obtenerProductoPorId(id) : Promise.resolve(null)
 
         ]);
+
+        if (!ventana.isConnected) return;
 
         paises.forEach(pais => {
 
@@ -758,7 +975,7 @@ async function abrirFormularioProducto(id = null) {
 
         });
 
-        // Cargar los datos si estamos editando
+        // Cargar datos si estamos editando
 
         if (producto) {
 
@@ -786,17 +1003,23 @@ async function abrirFormularioProducto(id = null) {
         }
 
         campos.forEach(campo => {
+
             campo.disabled = false;
+
         });
 
-        mensaje.className = "alert alert-warning mt-3 mb-0";
+        mensaje.className =
+            "alert alert-secondary mt-3 mb-0";
 
         mensaje.textContent =
-            "Guardado pendiente de autenticación JWT.";
+            "Completa los campos obligatorios.";
+
+        botonGuardar.disabled = false;
 
     } catch (error) {
 
-        mensaje.className = "alert alert-danger mt-3 mb-0";
+        mensaje.className =
+            "alert alert-danger mt-3 mb-0";
 
         mensaje.textContent =
             "Error al cargar la información del formulario.";
@@ -807,3 +1030,225 @@ async function abrirFormularioProducto(id = null) {
 
 }
 
+
+// Validaciones del producto
+
+function validarProducto(datos) {
+
+    if (!datos.name.trim()) {
+
+        throw new Error("El nombre es obligatorio.");
+
+    }
+
+    if (!Number.isFinite(datos.price) || datos.price < 0) {
+
+        throw new Error("Ingresa un precio válido.");
+
+    }
+
+    if (!datos.country) {
+
+        throw new Error("Selecciona un país.");
+
+    }
+
+    if (!datos.category) {
+
+        throw new Error("Selecciona una categoría.");
+
+    }
+
+    if (datos.image) {
+
+        let url;
+
+        try {
+
+            url = new URL(datos.image);
+
+        } catch (error) {
+
+            throw new Error(
+                "Ingresa una URL de imagen válida."
+            );
+
+        }
+
+        if (url.protocol !== "http:" &&
+            url.protocol !== "https:") {
+
+            throw new Error(
+                "La URL debe comenzar con http:// o https://."
+            );
+
+        }
+
+    }
+
+}
+
+
+// Confirmar eliminación de producto
+
+function confirmarEliminarProducto(producto, actualizarTabla) {
+
+    const ventana = document.createElement("div");
+
+    ventana.className = "modal fade";
+    ventana.tabIndex = -1;
+
+    ventana.innerHTML = `
+
+        <div class="modal-dialog modal-dialog-centered">
+
+            <div class="modal-content">
+
+                <div class="modal-header">
+
+                    <h5 class="modal-title">
+                        Eliminar producto
+                    </h5>
+
+                    <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal"
+                        aria-label="Cerrar">
+                    </button>
+
+                </div>
+
+                <div class="modal-body">
+
+                    <p>
+
+                        ¿Estás seguro de eliminar el producto
+                        <strong class="nombre-eliminar"></strong>?
+
+                    </p>
+
+                    <p class="text-danger">
+
+                        Esta acción no se puede deshacer.
+
+                    </p>
+
+                    <div class="alert alert-warning mb-0"
+                        id="mensajeEliminarProducto">
+
+                        Confirma la eliminación del producto.
+
+                    </div>
+
+                </div>
+
+                <div class="modal-footer">
+
+                    <button type="button"
+                        class="btn btn-secondary"
+                        data-bs-dismiss="modal">
+
+                        Cancelar
+
+                    </button>
+
+                    <button type="button"
+                        class="btn btn-danger"
+                        id="confirmarEliminarProducto">
+
+                        Eliminar producto
+
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    `;
+
+    ventana.querySelector(".nombre-eliminar").textContent =
+        producto.name;
+
+    document.body.appendChild(ventana);
+
+    const modal = new bootstrap.Modal(ventana);
+
+    ventana.addEventListener("hidden.bs.modal", () => {
+
+        modal.dispose();
+        ventana.remove();
+
+    }, { once: true });
+
+    const botonEliminar = ventana.querySelector(
+        "#confirmarEliminarProducto"
+    );
+
+    const mensaje = ventana.querySelector(
+        "#mensajeEliminarProducto"
+    );
+
+    // Eliminar producto
+
+    botonEliminar.addEventListener("click", async () => {
+
+        if (botonEliminar.disabled) return;
+
+        const token = getToken();
+
+        if (!token) {
+
+            mensaje.className = "alert alert-danger mb-0";
+
+            mensaje.textContent =
+                "Debes iniciar sesión nuevamente.";
+
+            return;
+
+        }
+
+        botonEliminar.disabled = true;
+
+        try {
+
+            mensaje.className = "alert alert-info mb-0";
+
+            mensaje.textContent =
+                "Eliminando producto...";
+
+            await eliminarProducto(producto._id, token);
+
+            notifications.success(
+                "Producto eliminado correctamente."
+            );
+
+            if (ventana.isConnected) {
+
+                modal.hide();
+
+            }
+
+            await actualizarTabla();
+
+        } catch (error) {
+
+            mensaje.className = "alert alert-danger mb-0";
+
+            mensaje.textContent =
+                error.message || "Error al eliminar el producto.";
+
+            console.error(error);
+
+        } finally {
+
+            botonEliminar.disabled = false;
+
+        }
+
+    });
+
+    modal.show();
+
+}

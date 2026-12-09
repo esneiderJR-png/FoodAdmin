@@ -188,7 +188,7 @@ const app = {
 
             <div class="page-heading">
                 <h1>Dashboard</h1>
-                <p>Bienvenido al panel de administración de FoodAdmin.</p>
+                <p>Bienvenido al panel de administración de APEX.</p>
             </div>
 
             <div class="stats-grid">
