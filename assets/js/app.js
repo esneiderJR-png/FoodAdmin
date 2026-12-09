@@ -64,6 +64,10 @@ const app = {
 
             this.loadDashboard();
 
+        } else if (module === "countries") {
+
+            countries.render();
+
         } else {
 
             document.getElementById("main-content").innerHTML = `
@@ -76,6 +80,13 @@ const app = {
                     <p>Módulo pendiente de integración.</p>
                 </div>
             `;
+
+        }
+
+        if (window.innerWidth <= 768) {
+
+            document.getElementById("dashboard-view")
+                .classList.remove("sidebar-collapsed");
 
         }
 
@@ -168,23 +179,30 @@ const app = {
 
         try {
 
-            const [products, categories, countries] = await Promise.all([
-                api.get("/products"),
-                api.get("/categories"),
-                api.get("/countries")
-            ]);
+            const [products, categories, countriesResponse] =
+                await Promise.all([
+                    api.get("/products"),
+                    api.get("/categories"),
+                    api.get("/countries")
+                ]);
+
+            if (!productTotal.isConnected) return;
 
             productTotal.textContent = products.data.total;
             categoryTotal.textContent = categories.data.total;
-            countryTotal.textContent = countries.data.total;
+            countryTotal.textContent = countriesResponse.data.total;
 
         } catch (error) {
+
+            if (!productTotal.isConnected) return;
 
             productTotal.textContent = "—";
             categoryTotal.textContent = "—";
             countryTotal.textContent = "—";
 
-            notifications.error("No se pudieron cargar las estadísticas");
+            notifications.error(
+                "No se pudieron cargar las estadísticas"
+            );
 
         }
 
