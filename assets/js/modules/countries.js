@@ -2,7 +2,8 @@
 const countries = {
 
     data: [],
-    allowWrites: false,
+
+    allowWrites: true,
 
     async render() {
 
