@@ -1,4 +1,4 @@
-import { API_URL } from "../config/api.js";
+import { API_URL } from "../config/apiModule.js";
 
 // Consultar todas las categorías
 

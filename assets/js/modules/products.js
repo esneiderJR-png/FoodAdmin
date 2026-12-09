@@ -1,4 +1,4 @@
-import {
+﻿import {
     obtenerProductos,
     obtenerProductoPorId,
     obtenerPaisesProductos,
@@ -7,7 +7,7 @@ import {
 
 export async function cargarProductos() {
 
-    const mainContent = document.getElementById("mainContent");
+    const mainContent = document.getElementById("main-content");
 
     mainContent.innerHTML = `
         <div class="page-header">
@@ -806,3 +806,4 @@ async function abrirFormularioProducto(id = null) {
     }
 
 }
+

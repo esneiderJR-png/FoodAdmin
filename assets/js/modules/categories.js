@@ -1,11 +1,11 @@
-import {
+﻿import {
     obtenerCategorias,
     obtenerCategoriaPorId
 } from "../services/categoryService.js";
 
 export async function cargarCategorias() {
 
-    const mainContent = document.getElementById("mainContent");
+    const mainContent = document.getElementById("main-content");
 
     mainContent.innerHTML = `
         <div class="page-header">
@@ -377,3 +377,4 @@ async function abrirFormularioEditar(id) {
     }
 
 }
+

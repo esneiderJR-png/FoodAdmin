@@ -1,9 +1,9 @@
-
+﻿
 import { obtenerRoles } from "../services/roleService.js";
 
 export async function cargarRoles(token = null) {
 
-    const mainContent = document.getElementById("mainContent");
+    const mainContent = document.getElementById("main-content");
 
     mainContent.innerHTML = `
         <div class="page-header">
@@ -123,3 +123,4 @@ export async function cargarRoles(token = null) {
     }
 
 }
+

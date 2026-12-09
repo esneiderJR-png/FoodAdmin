@@ -1,4 +1,4 @@
-
+﻿
 import {
     obtenerUsuarios,
     obtenerUsuarioPorId
@@ -8,7 +8,7 @@ import { obtenerRoles } from "../services/roleService.js";
 
 export async function cargarUsuarios(token = null) {
 
-    const mainContent = document.getElementById("mainContent");
+    const mainContent = document.getElementById("main-content");
 
     mainContent.innerHTML = `
         <div class="page-header">
@@ -647,5 +647,6 @@ function confirmarEliminarUsuario(usuario, token) {
     modal.show();
 
 }
+
 
 

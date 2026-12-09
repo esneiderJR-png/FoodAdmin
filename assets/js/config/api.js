@@ -1,3 +1,4 @@
+
 const API_URL = "http://localhost:3001/api";
 
 const TOKEN_KEY = "token";
@@ -7,6 +8,7 @@ function getToken() {
 }
 
 function getHeaders() {
+
     const headers = {
         "Content-Type": "application/json"
     };
@@ -21,13 +23,17 @@ function getHeaders() {
 }
 
 const api = axios.create({
+
     baseURL: API_URL,
+
     headers: {
         "Content-Type": "application/json"
     }
+
 });
 
 api.interceptors.request.use((config) => {
+
     const token = getToken();
 
     if (token) {
@@ -35,4 +41,13 @@ api.interceptors.request.use((config) => {
     }
 
     return config;
+
 });
+
+window.FoodAdminAPI = {
+    API_URL,
+    TOKEN_KEY,
+    getToken,
+    getHeaders,
+    api
+};

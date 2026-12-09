@@ -1,6 +1,8 @@
 
 const app = {
 
+    navigationId: 0,
+
     init() {
 
         document.getElementById("sidebar-container").innerHTML =
@@ -37,7 +39,11 @@ const app = {
 
     },
 
-    navigate(module) {
+    async navigate(module) {
+
+        if (!getToken()) return;
+
+        const navigationId = ++this.navigationId;
 
         const titles = {
             dashboard: "Dashboard",
@@ -47,6 +53,9 @@ const app = {
             users: "Usuarios",
             roles: "Roles"
         };
+
+        const content =
+            document.getElementById("main-content");
 
         document.getElementById("page-title").textContent =
             titles[module];
@@ -60,33 +69,112 @@ const app = {
 
         });
 
-        if (module === "dashboard") {
-
-            this.loadDashboard();
-
-        } else if (module === "countries") {
-
-            countries.render();
-
-        } else {
-
-            document.getElementById("main-content").innerHTML = `
-                <div class="page-heading">
-                    <h1>${titles[module]}</h1>
-                    <p>Administración de ${titles[module].toLowerCase()}.</p>
-                </div>
-
-                <div class="dashboard-panel">
-                    <p>Módulo pendiente de integración.</p>
-                </div>
-            `;
-
-        }
-
         if (window.innerWidth <= 768) {
 
             document.getElementById("dashboard-view")
                 .classList.remove("sidebar-collapsed");
+
+        }
+
+        try {
+
+            switch (module) {
+
+                case "dashboard":
+
+                    await this.loadDashboard();
+
+                    break;
+
+                case "countries":
+
+                    await countries.render();
+
+                    break;
+
+                case "products": {
+
+                    content.textContent = "Cargando productos...";
+
+                    const { cargarProductos } =
+                        await import("./modules/products.js");
+
+                    if (navigationId !== this.navigationId ||
+                        !getToken()) return;
+
+                    await cargarProductos();
+
+                    break;
+
+                }
+
+                case "categories": {
+
+                    content.textContent = "Cargando categorías...";
+
+                    const { cargarCategorias } =
+                        await import("./modules/categories.js");
+
+                    if (navigationId !== this.navigationId ||
+                        !getToken()) return;
+
+                    await cargarCategorias();
+
+                    break;
+
+                }
+
+                case "users": {
+
+                    content.textContent = "Cargando usuarios...";
+
+                    const { cargarUsuarios } =
+                        await import("./modules/users.js");
+
+                    if (navigationId !== this.navigationId ||
+                        !getToken()) return;
+
+                    await cargarUsuarios(getToken());
+
+                    break;
+
+                }
+
+                case "roles": {
+
+                    content.textContent = "Cargando roles...";
+
+                    const { cargarRoles } =
+                        await import("./modules/roles.js");
+
+                    if (navigationId !== this.navigationId ||
+                        !getToken()) return;
+
+                    await cargarRoles(getToken());
+
+                    break;
+
+                }
+
+                default:
+
+                    content.textContent = "Módulo no disponible.";
+
+            }
+
+        } catch (error) {
+
+            if (navigationId !== this.navigationId ||
+                !getToken()) return;
+
+            console.error(error);
+
+            content.textContent =
+                "No se pudo cargar el módulo seleccionado.";
+
+            notifications.error(
+                "Error al cargar " + titles[module]
+            );
 
         }
 
@@ -106,27 +194,36 @@ const app = {
             <div class="stats-grid">
 
                 <article class="stat-card">
+
                     <div class="stat-icon orange">
                         <i class="fa-solid fa-burger"></i>
                     </div>
+
                     <h2 id="total-products">...</h2>
                     <p>Productos</p>
+
                 </article>
 
                 <article class="stat-card">
+
                     <div class="stat-icon blue">
                         <i class="fa-solid fa-layer-group"></i>
                     </div>
+
                     <h2 id="total-categories">...</h2>
                     <p>Categorías</p>
+
                 </article>
 
                 <article class="stat-card">
+
                     <div class="stat-icon green">
                         <i class="fa-solid fa-earth-americas"></i>
                     </div>
+
                     <h2 id="total-countries">...</h2>
                     <p>Países</p>
+
                 </article>
 
             </div>
@@ -163,9 +260,14 @@ const app = {
 
         `;
 
-        const productTotal = document.getElementById("total-products");
-        const categoryTotal = document.getElementById("total-categories");
-        const countryTotal = document.getElementById("total-countries");
+        const productTotal =
+            document.getElementById("total-products");
+
+        const categoryTotal =
+            document.getElementById("total-categories");
+
+        const countryTotal =
+            document.getElementById("total-countries");
 
         document.querySelectorAll("[data-target]").forEach(button => {
 
@@ -189,7 +291,9 @@ const app = {
             if (!productTotal.isConnected) return;
 
             productTotal.textContent = products.data.total;
+
             categoryTotal.textContent = categories.data.total;
+
             countryTotal.textContent = countriesResponse.data.total;
 
         } catch (error) {
